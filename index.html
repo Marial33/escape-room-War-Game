@@ -1,0 +1,1614 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>No Man's Land Vault — War Game (2002) Escape Room</title>
+  <style>
+    /* ==========================================================================
+       WWI Watercolor, Parchment & Trench-Lantern Aesthetic
+       Zero external dependencies — 100% self-contained for GitHub Pages
+       ========================================================================== */
+    :root {
+      --bg-parchment: #f4efe4;
+      --bg-paper-card: #fbf8f1;
+      --bg-trench-dark: #252b27;
+      --bg-trench-slate: #354147;
+      --ink-primary: #23201b;
+      --ink-muted: #595246;
+      --olive-main: #4c5844;
+      --olive-light: #e5eadf;
+      --slate-blue: #465d6e;
+      --slate-light: #e3ebf0;
+      --brass-accent: #b88636;
+      --brass-glow: #e0b45c;
+      --crimson-alert: #963832;
+      --crimson-light: #f8e5e3;
+      --emerald-pass: #356847;
+      --emerald-light: #e2f1e7;
+      --border-sepia: #cfc4ae;
+      --shadow-soft: 0 8px 24px rgba(35, 32, 27, 0.10);
+      --radius-lg: 14px;
+      --radius-md: 10px;
+      --radius-sm: 6px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: Georgia, "Times New Roman", serif;
+      background-color: var(--bg-parchment);
+      background-image:
+        radial-gradient(circle at 15% 15%, rgba(70, 93, 110, 0.08), transparent 45%),
+        radial-gradient(circle at 85% 20%, rgba(184, 134, 54, 0.10), transparent 50%),
+        radial-gradient(circle at 50% 90%, rgba(76, 88, 68, 0.10), transparent 55%);
+      color: var(--ink-primary);
+      line-height: 1.55;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Typography helpers */
+    .sans {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    /* Top Command Header */
+    header {
+      background: linear-gradient(135deg, var(--bg-trench-dark), var(--bg-trench-slate));
+      color: #f4efe4;
+      padding: 1.25rem 1.5rem;
+      border-bottom: 4px solid var(--brass-accent);
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.22);
+    }
+
+    .header-inner {
+      max-width: 1040px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+
+    .brand-title {
+      display: flex;
+      align-items: center;
+      gap: 0.85rem;
+    }
+
+    .lantern-badge {
+      width: 46px;
+      height: 46px;
+      border-radius: 50%;
+      background: radial-gradient(circle, var(--brass-glow) 0%, var(--brass-accent) 70%, #6d4b18 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 0 18px rgba(224, 180, 92, 0.45);
+      flex-shrink: 0;
+    }
+
+    .brand-title h1 {
+      font-size: clamp(1.2rem, 2.5vw, 1.65rem);
+      letter-spacing: 0.02em;
+      color: #fffaf0;
+    }
+
+    .brand-title p {
+      font-size: 0.85rem;
+      color: #d6cebe;
+      margin-top: 0.15rem;
+    }
+
+    .hud-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.65rem;
+    }
+
+    .hud-pill {
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(224, 180, 92, 0.45);
+      padding: 0.45rem 0.85rem;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      color: #f9f3e6;
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    .btn-hud {
+      background: rgba(255, 255, 255, 0.12);
+      color: #f9f3e6;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      padding: 0.45rem 0.85rem;
+      border-radius: var(--radius-sm);
+      font-size: 0.82rem;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .btn-hud:hover {
+      background: var(--brass-accent);
+      border-color: var(--brass-glow);
+      color: #1c1812;
+      font-weight: 600;
+    }
+
+    /* Main Container */
+    main {
+      max-width: 1040px;
+      width: 100%;
+      margin: 1.5rem auto 3rem;
+      padding: 0 1rem;
+      flex: 1;
+    }
+
+    /* Vault Cipher Bar & Chamber Navigation */
+    .vault-tracker {
+      background: var(--bg-paper-card);
+      border: 1px solid var(--border-sepia);
+      border-radius: var(--radius-lg);
+      padding: 1.15rem 1.25rem;
+      box-shadow: var(--shadow-soft);
+      margin-bottom: 1.5rem;
+    }
+
+    .tracker-top {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.75rem;
+      margin-bottom: 1rem;
+    }
+
+    .tracker-label {
+      font-size: 0.9rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--ink-muted);
+      font-weight: 700;
+    }
+
+    .cipher-slots {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .cipher-box {
+      width: 40px;
+      height: 46px;
+      border-radius: var(--radius-sm);
+      border: 2px dashed var(--border-sepia);
+      background: #efe9dc;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 1.15rem;
+      color: var(--ink-muted);
+      transition: all 0.3s ease;
+    }
+
+    .cipher-box small {
+      font-size: 0.6rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      opacity: 0.75;
+    }
+
+    .cipher-box.unlocked {
+      border: 2px solid var(--brass-accent);
+      background: linear-gradient(180deg, #fff8e6, #f2dfb3);
+      color: #5e3f0d;
+      box-shadow: 0 2px 8px rgba(184, 134, 54, 0.25);
+    }
+
+    .chamber-tabs {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+      gap: 0.55rem;
+    }
+
+    .chamber-tab {
+      background: #efe9dc;
+      border: 1px solid var(--border-sepia);
+      border-radius: var(--radius-md);
+      padding: 0.65rem 0.75rem;
+      text-align: left;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: flex;
+      flex-direction: column;
+      gap: 0.2rem;
+    }
+
+    .chamber-tab:hover {
+      border-color: var(--slate-blue);
+      background: #e8e1d1;
+    }
+
+    .chamber-tab.active {
+      background: var(--bg-trench-slate);
+      color: #fffaf0;
+      border-color: var(--brass-accent);
+      box-shadow: 0 4px 12px rgba(37, 43, 39, 0.2);
+    }
+
+    .chamber-tab.completed:not(.active) {
+      background: var(--emerald-light);
+      border-color: var(--emerald-pass);
+      color: #1f422b;
+    }
+
+    .tab-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .tab-title {
+      font-size: 0.85rem;
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Chamber Panel */
+    .chamber-panel {
+      background: var(--bg-paper-card);
+      border: 1px solid var(--border-sepia);
+      border-radius: var(--radius-lg);
+      padding: 1.5rem;
+      box-shadow: var(--shadow-soft);
+    }
+
+    .chamber-banner {
+      border-bottom: 2px solid var(--border-sepia);
+      padding-bottom: 1.1rem;
+      margin-bottom: 1.5rem;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 1rem;
+    }
+
+    .chamber-banner h2 {
+      font-size: clamp(1.25rem, 2.3vw, 1.6rem);
+      color: var(--bg-trench-dark);
+    }
+
+    .chamber-subtitle {
+      color: var(--ink-muted);
+      font-style: italic;
+      margin-top: 0.25rem;
+      max-width: 680px;
+    }
+
+    .chamber-badge {
+      background: var(--olive-light);
+      border: 1px solid var(--olive-main);
+      color: var(--olive-main);
+      padding: 0.4rem 0.85rem;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 700;
+    }
+
+    /* Question Cards */
+    .question-list {
+      display: flex;
+      flex-direction: column;
+      gap: 1.25rem;
+    }
+
+    .q-card {
+      background: #ffffff;
+      border: 1px solid #dfd6c5;
+      border-left: 5px solid var(--slate-blue);
+      border-radius: var(--radius-md);
+      padding: 1.2rem;
+      transition: border-color 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .q-card.solved {
+      border-left-color: var(--emerald-pass);
+      background: #fafdfb;
+    }
+
+    .q-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 0.75rem;
+      margin-bottom: 0.75rem;
+    }
+
+    .q-number {
+      display: inline-block;
+      background: var(--slate-light);
+      color: var(--slate-blue);
+      font-weight: 700;
+      font-size: 0.78rem;
+      padding: 0.2rem 0.6rem;
+      border-radius: 999px;
+      margin-bottom: 0.35rem;
+    }
+
+    .q-card.solved .q-number {
+      background: var(--emerald-light);
+      color: var(--emerald-pass);
+    }
+
+    .q-prompt {
+      font-size: 1.05rem;
+      font-weight: 600;
+      color: var(--ink-primary);
+    }
+
+    .btn-hint {
+      background: transparent;
+      border: 1px solid var(--brass-accent);
+      color: #825b1c;
+      padding: 0.3rem 0.65rem;
+      border-radius: var(--radius-sm);
+      font-size: 0.78rem;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.2s;
+    }
+
+    .btn-hint:hover {
+      background: #fbf2de;
+    }
+
+    .hint-box {
+      display: none;
+      background: #fbf5e6;
+      border: 1px dashed var(--brass-accent);
+      color: #634614;
+      padding: 0.65rem 0.85rem;
+      border-radius: var(--radius-sm);
+      font-size: 0.88rem;
+      margin-bottom: 0.85rem;
+    }
+
+    .hint-box.visible {
+      display: block;
+    }
+
+    /* Multiple Choice Options */
+    .options-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 0.6rem;
+      margin-top: 0.5rem;
+    }
+
+    .option-btn {
+      background: #f7f4ed;
+      border: 1px solid #d5cbb8;
+      border-radius: var(--radius-sm);
+      padding: 0.7rem 0.9rem;
+      text-align: left;
+      font-size: 0.92rem;
+      color: var(--ink-primary);
+      cursor: pointer;
+      transition: all 0.18s ease;
+      display: flex;
+      align-items: center;
+      gap: 0.55rem;
+    }
+
+    .option-btn:hover:not(:disabled) {
+      background: var(--slate-light);
+      border-color: var(--slate-blue);
+    }
+
+    .option-btn.selected-wrong {
+      background: var(--crimson-light);
+      border-color: var(--crimson-alert);
+      color: var(--crimson-alert);
+    }
+
+    .option-btn.selected-correct {
+      background: var(--emerald-light);
+      border-color: var(--emerald-pass);
+      color: #1b4328;
+      font-weight: 700;
+    }
+
+    .option-btn:disabled {
+      cursor: default;
+      opacity: 0.92;
+    }
+
+    /* Text Input Questions */
+    .text-answer-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+      margin-top: 0.5rem;
+    }
+
+    .text-input {
+      flex: 1;
+      min-width: 210px;
+      padding: 0.65rem 0.85rem;
+      border: 1px solid #c9beaa;
+      border-radius: var(--radius-sm);
+      font-size: 0.95rem;
+      background: #fcfaf5;
+      color: var(--ink-primary);
+    }
+
+    .text-input:focus {
+      outline: none;
+      border-color: var(--slate-blue);
+      box-shadow: 0 0 0 3px rgba(70, 93, 110, 0.15);
+    }
+
+    .btn-submit {
+      background: var(--olive-main);
+      color: #ffffff;
+      border: none;
+      border-radius: var(--radius-sm);
+      padding: 0.65rem 1.15rem;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    .btn-submit:hover:not(:disabled) {
+      background: #3a4434;
+    }
+
+    .btn-submit:disabled {
+      background: #9aa395;
+      cursor: default;
+    }
+
+    .feedback-msg {
+      margin-top: 0.65rem;
+      font-size: 0.88rem;
+      font-weight: 600;
+      display: none;
+    }
+
+    .feedback-msg.show {
+      display: block;
+    }
+
+    .feedback-msg.ok {
+      color: var(--emerald-pass);
+    }
+
+    .feedback-msg.err {
+      color: var(--crimson-alert);
+    }
+
+    /* Chamber Lock Banner */
+    .chamber-lock-box {
+      margin-top: 1.75rem;
+      padding: 1.2rem;
+      border-radius: var(--radius-md);
+      background: #efe9dc;
+      border: 1px solid var(--border-sepia);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+
+    .chamber-lock-box.unlocked {
+      background: linear-gradient(135deg, #fbf3df, #f2e2bc);
+      border: 2px solid var(--brass-accent);
+    }
+
+    .btn-next-chamber {
+      background: var(--bg-trench-slate);
+      color: #fffaf0;
+      border: none;
+      border-radius: var(--radius-sm);
+      padding: 0.75rem 1.25rem;
+      font-size: 0.92rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    .btn-next-chamber:hover {
+      background: #232b2f;
+    }
+
+    /* Final Vault Screen */
+    .vault-door-card {
+      text-align: center;
+      padding: 2rem 1.25rem;
+      background: linear-gradient(180deg, #2b322e, #1f2522);
+      color: #f4efe4;
+      border-radius: var(--radius-lg);
+      border: 3px solid var(--brass-accent);
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.25);
+    }
+
+    .vault-door-card h2 {
+      font-size: clamp(1.4rem, 3vw, 2rem);
+      color: var(--brass-glow);
+      margin-bottom: 0.5rem;
+    }
+
+    .vault-door-card p {
+      max-width: 600px;
+      margin: 0 auto 1.5rem;
+      color: #dcd4c4;
+    }
+
+    .code-inputs {
+      display: flex;
+      justify-content: center;
+      gap: 0.65rem;
+      margin-bottom: 1.5rem;
+      flex-wrap: wrap;
+    }
+
+    .digit-input {
+      width: 56px;
+      height: 68px;
+      text-align: center;
+      font-size: 1.75rem;
+      font-weight: 700;
+      border-radius: var(--radius-md);
+      border: 2px solid var(--brass-accent);
+      background: #161a18;
+      color: var(--brass-glow);
+    }
+
+    .digit-input:focus {
+      outline: none;
+      box-shadow: 0 0 0 3px rgba(224, 180, 92, 0.4);
+    }
+
+    .btn-unlock-vault {
+      background: linear-gradient(135deg, var(--brass-glow), var(--brass-accent));
+      color: #1c160c;
+      border: none;
+      border-radius: var(--radius-md);
+      padding: 0.85rem 2rem;
+      font-size: 1.05rem;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 4px 14px rgba(224, 180, 92, 0.35);
+      transition: transform 0.15s ease;
+    }
+
+    .btn-unlock-vault:hover {
+      transform: translateY(-1px);
+    }
+
+    /* Certificate / Escape Victory */
+    .certificate {
+      display: none;
+      margin-top: 1.75rem;
+      background: var(--bg-paper-card);
+      color: var(--ink-primary);
+      border: 4px double var(--brass-accent);
+      border-radius: var(--radius-lg);
+      padding: 2rem 1.5rem;
+      text-align: center;
+    }
+
+    .certificate.show {
+      display: block;
+    }
+
+    .certificate h3 {
+      font-size: 1.65rem;
+      color: var(--emerald-pass);
+      margin-bottom: 0.5rem;
+    }
+
+    .stats-strip {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 1rem;
+      margin: 1.25rem 0;
+    }
+
+    .stat-pill {
+      background: #efe9dc;
+      border: 1px solid var(--border-sepia);
+      padding: 0.65rem 1.15rem;
+      border-radius: var(--radius-md);
+      font-weight: 700;
+    }
+
+    /* Modal for Answer Key */
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(20, 23, 21, 0.72);
+      z-index: 1000;
+      padding: 1rem;
+      overflow-y: auto;
+      align-items: flex-start;
+      justify-content: center;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-box {
+      background: var(--bg-paper-card);
+      border: 2px solid var(--brass-accent);
+      border-radius: var(--radius-lg);
+      max-width: 780px;
+      width: 100%;
+      margin: 2rem auto;
+      padding: 1.5rem;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.4);
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 2px solid var(--border-sepia);
+      padding-bottom: 0.85rem;
+      margin-bottom: 1rem;
+    }
+
+    .btn-close {
+      background: var(--crimson-alert);
+      color: #fff;
+      border: none;
+      border-radius: var(--radius-sm);
+      padding: 0.4rem 0.85rem;
+      cursor: pointer;
+      font-weight: 600;
+    }
+
+    .key-list {
+      max-height: 65vh;
+      overflow-y: auto;
+      padding-right: 0.4rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.65rem;
+    }
+
+    .key-item {
+      background: #fff;
+      border: 1px solid #dfd6c5;
+      border-radius: var(--radius-sm);
+      padding: 0.65rem 0.85rem;
+      font-size: 0.9rem;
+    }
+
+    footer {
+      text-align: center;
+      padding: 1.25rem;
+      font-size: 0.82rem;
+      color: var(--ink-muted);
+      border-top: 1px solid var(--border-sepia);
+      background: rgba(251, 248, 241, 0.7);
+    }
+
+    @media (max-width: 600px) {
+      .chamber-panel {
+        padding: 1rem;
+      }
+      .q-top {
+        flex-direction: column;
+      }
+      .digit-input {
+        width: 46px;
+        height: 58px;
+        font-size: 1.4rem;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Header -->
+  <header>
+    <div class="header-inner">
+      <div class="brand-title">
+        <div class="lantern-badge" aria-hidden="true">
+          <!-- Trench Lantern / Football SVG Emblem -->
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#231c10" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="9"></circle>
+            <polygon points="12 7 15.5 9.8 14.2 14 9.8 14 8.5 9.8"></polygon>
+          </svg>
+        </div>
+        <div>
+          <h1>No Man's Land Vault</h1>
+          <p class="sans">Interactive 25-Question Escape Room &bull; <em>War Game</em> (2002)</p>
+        </div>
+      </div>
+
+      <div class="hud-controls sans">
+        <div class="hud-pill" title="Elapsed Time">
+          <span>&#9201;</span>
+          <span id="timer-display">00:00</span>
+        </div>
+        <div class="hud-pill" title="Questions Solved">
+          <span>&#10003;</span>
+          <span id="score-display">0 / 25</span>
+        </div>
+        <button type="button" class="btn-hud" id="open-key-btn">Host Answer Key</button>
+        <button type="button" class="btn-hud" id="reset-game-btn">Restart</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Escape Room Interface -->
+  <main>
+    <!-- Vault Progress & Cipher Tracker -->
+    <section class="vault-tracker" aria-label="Vault Cipher Progress">
+      <div class="tracker-top">
+        <span class="tracker-label sans">5-Digit Vault Passcode Progress</span>
+        <div class="cipher-slots sans" id="cipher-slots">
+          <div class="cipher-box" id="slot-0"><small>D1</small><span>?</span></div>
+          <div class="cipher-box" id="slot-1"><small>D2</small><span>?</span></div>
+          <div class="cipher-box" id="slot-2"><small>D3</small><span>?</span></div>
+          <div class="cipher-box" id="slot-3"><small>D4</small><span>?</span></div>
+          <div class="cipher-box" id="slot-4"><small>D5</small><span>?</span></div>
+        </div>
+      </div>
+
+      <nav class="chamber-tabs sans" id="chamber-tabs" aria-label="Chambers"></nav>
+    </section>
+
+    <!-- Active Chamber Content Area -->
+    <section id="workspace"></section>
+  </main>
+
+  <!-- Host / Teacher Answer Key Modal -->
+  <div class="modal-backdrop" id="key-modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h2 id="modal-title">Teacher / Host Answer Key &amp; Vault Code</h2>
+        <button type="button" class="btn-close sans" id="close-key-btn">Close</button>
+      </div>
+      <p class="sans" style="margin-bottom: 0.9rem; font-size: 0.9rem; color: #4c5844;">
+        <strong>Final Vault Passcode:</strong> <code>3 - 3 - 4 - 2 - 3</code> (Unlocked automatically as each 5-question chamber is completed).
+      </p>
+      <div class="key-list sans" id="key-list"></div>
+    </div>
+  </div>
+
+  <footer class="sans">
+    Based on Dave Unwin's 2002 animated short film <em>War Game</em>, adapted from Michael Foreman's 1993 book. Self-contained single-file edition ready for GitHub Pages.
+  </footer>
+
+  <script>
+    /* ==========================================================================
+       25-Question Escape Room Dataset
+       5 Chambers x 5 Questions Each -> Unlocks Digits: 3 - 3 - 4 - 2 - 3
+       ========================================================================== */
+    const CHAMBERS = [
+      {
+        id: 0,
+        shortTitle: "Chamber 1",
+        title: "Chamber 1: Suffolk Fields & The Call to Enlist",
+        subtitle: "Begin in the sunlit meadows of rural England in 1914, where a friendly football match gives way to recruitment posters.",
+        digit: "3",
+        lockClue: "Count the three main cousins at the heart of the Suffolk football trio (Will, Freddie, and Lacey).",
+        questions: [
+          {
+            num: 1,
+            type: "mc",
+            prompt: "In what English county do Will, Freddie, and Lacey live and play football before heading to war?",
+            options: ["Suffolk", "Kent", "Yorkshire", "Devon"],
+            answer: 0,
+            hint: "It is a coastal county in East Anglia where author Michael Foreman grew up.",
+            explanation: "The boys live in rural Suffolk before enlisting in 1914."
+          },
+          {
+            num: 2,
+            type: "text",
+            prompt: "Who are the three teenage cousins at the center of the 2002 animated film?",
+            acceptedKeywords: ["will", "freddie", "lacey"],
+            requireAllKeywords: true,
+            displayAnswer: "Will, Freddie, and Lacey",
+            hint: "Enter all three first names: W___, F______, and L____.",
+            explanation: "Will, Freddie, and Lacey are the three cousins who enlist together."
+          },
+          {
+            num: 3,
+            type: "mc",
+            prompt: "Which famous historical figure springs to life singing from a recruiting poster to urge the boys to 'play the game'?",
+            options: ["Lord Kitchener", "Winston Churchill", "King George V", "Field Marshal Haig"],
+            answer: 0,
+            hint: "Famous for the pointing 'Your Country Needs You' WWI recruitment poster.",
+            explanation: "Lord Kitchener steps out of the recruitment poster to persuade the boys to join up."
+          },
+          {
+            num: 4,
+            type: "mc",
+            prompt: "Who voices both the boys' mother (who warns them that war is not a game) and their sister Annie?",
+            options: ["Kate Winslet", "Emily Watson", "Helena Bonham Carter", "Keira Knightley"],
+            answer: 0,
+            hint: "This Academy Award-winning English actress starred in Titanic and Sense and Sensibility.",
+            explanation: "Kate Winslet voices both Mum and Annie in the 2002 film."
+          },
+          {
+            num: 5,
+            type: "mc",
+            prompt: "What news from their football opponents convinces Will, Freddie, and Lacey to sign up in late summer 1914?",
+            options: [
+              "Their opponents plan to enlist in the British Army",
+              "Their local football league was cancelled for ten years",
+              "They won a free trip to London",
+              "Their village school was closed"
+            ],
+            answer: 0,
+            hint: "They didn't want to miss out on the adventure their rivals were joining.",
+            explanation: "Hearing that their rival players are joining the army convinces the trio to enlist too."
+          }
+        ]
+      },
+      {
+        id: 1,
+        shortTitle: "Chamber 2",
+        title: "Chamber 2: Mud, Rations & Trench Reality",
+        subtitle: "Cross the English Channel into the mud, barbed wire, and harsh realities of the Western Front.",
+        digit: "3",
+        lockClue: "How many main cousins from the Suffolk football match head off to the trenches together?",
+        questions: [
+          {
+            num: 6,
+            type: "text",
+            prompt: "To which country do the young soldiers travel after leaving home to fight in the trenches?",
+            acceptedKeywords: ["france"],
+            requireAllKeywords: true,
+            displayAnswer: "France",
+            hint: "Across the English Channel on the Western Front (6 letters).",
+            explanation: "The British troops cross the Channel to fight in the trenches of France."
+          },
+          {
+            num: 7,
+            type: "mc",
+            prompt: "Which pair of battlefield hazards do the boys quickly witness once at the front?",
+            options: [
+              "Artillery barrages and aerial dogfights",
+              "Submarine torpedoes and naval blockades",
+              "Desert sandstorms and cavalry charges",
+              "Mountain avalanches and ice storms"
+            ],
+            answer: 0,
+            hint: "Look to the skies above the trenches and the shells exploding around them.",
+            explanation: "They experience relentless artillery barrages, dogfights overhead, and wounded soldiers."
+          },
+          {
+            num: 8,
+            type: "mc",
+            prompt: "What canned meat ration do the boys complain about before kicking the empty tin can around?",
+            options: ["Bully beef", "Spam", "Mutton stew", "Salted pork"],
+            answer: 0,
+            hint: "The classic WWI British Army nickname for canned corned beef.",
+            explanation: "The soldiers complain about endless rations of bully beef and turn the tin into a makeshift football."
+          },
+          {
+            num: 9,
+            type: "mc",
+            prompt: "How does the film's visual style shift as the boys move from peaceful Suffolk to the front lines?",
+            options: [
+              "From warm idyllic watercolors to darker, grimmer trench imagery",
+              "From black-and-white live action to neon 3D CGI",
+              "From silent title cards to comic book panels",
+              "It stays bright and sunny throughout the entire film"
+            ],
+            answer: 0,
+            hint: "Think about how Michael Foreman's watercolor palette reflects mood and setting.",
+            explanation: "The bright pastoral watercolors darken into bleak, muted browns, greys, and mud."
+          },
+          {
+            num: 10,
+            type: "mc",
+            prompt: "How do the boys' initial feelings about war change once they experience trench life?",
+            options: [
+              "Excitement and playfulness give way to fear, hardship, and disillusionment",
+              "They become eager to stay in the trenches forever",
+              "They decide to become military generals",
+              "They feel completely unaffected by the shelling"
+            ],
+            answer: 0,
+            hint: "Their mother's warning that 'war is not a game' proves tragically true.",
+            explanation: "Youthful enthusiasm is replaced by exhaustion, fear, and disillusionment."
+          }
+        ]
+      },
+      {
+        id: 2,
+        shortTitle: "Chamber 3",
+        title: "Chamber 3: Christmas Day 1914 on No Man's Land",
+        subtitle: "Amidst the winter frost, carols drift across the wire and enemies lay down their rifles for a game of football.",
+        digit: "4",
+        lockClue: "Take the final digit of the famous Christmas truce year (1914).",
+        questions: [
+          {
+            num: 11,
+            type: "mc",
+            prompt: "On what holiday in 1914 do British and German soldiers meet for an impromptu game of football?",
+            options: ["Christmas Day", "New Year's Day", "Easter Sunday", "Boxing Day"],
+            answer: 0,
+            hint: "December 25, 1914.",
+            explanation: "On Christmas Day 1914, British and German soldiers shared a spontaneous truce."
+          },
+          {
+            num: 12,
+            type: "text",
+            prompt: "What is the stretch of ground between the opposing trenches called where the match takes place?",
+            acceptedKeywords: ["no man's land", "no mans land"],
+            requireAllKeywords: false,
+            displayAnswer: "No Man's Land",
+            hint: "Three words: N_ M__'s L___.",
+            explanation: "The contested strip between the front-line trenches is known as No Man's Land."
+          },
+          {
+            num: 13,
+            type: "mc",
+            prompt: "Why does the Christmas truce football match not last permanently?",
+            options: [
+              "Military orders and the realities of war recall the men back to their trenches",
+              "A sudden summer heatwave melts the pitch",
+              "The referee sends off both captains",
+              "The German army surrenders on the spot"
+            ],
+            answer: 0,
+            hint: "High command on both sides insisted the war had to resume.",
+            explanation: "Commanders' orders and the grim machinery of war force the soldiers back to fighting."
+          },
+          {
+            num: 14,
+            type: "mc",
+            prompt: "What does a German soldier politely say in German when reclaiming the football at the end of the truce?",
+            options: [
+              "\"Entschuldigung Sie, das ist unsere Ball\"",
+              "\"Auf Wiedersehen, mein Freund\"",
+              "\"Frohe Weihnachten und gutes Neues Jahr\"",
+              "\"Wir haben das Spiel gewonnen\""
+            ],
+            answer: 0,
+            hint: "It translates to: 'Excuse me, that's our ball.'",
+            explanation: "He says, \"Entschuldigung Sie, das ist unsere Ball\" ('Excuse me, that's our ball')."
+          },
+          {
+            num: 15,
+            type: "mc",
+            prompt: "In the film's storytelling, how does the Christmas match connect to the boys' childhood dreams?",
+            options: [
+              "It echoes their love of football and brief hope of peaceful camaraderie amid war",
+              "It proves they were recruited solely to play in the World Cup",
+              "It shows they have forgotten everything about Suffolk",
+              "It serves as a training drill for artillery gunners"
+            ],
+            answer: 0,
+            hint: "Contrast the joy of playing football with the tragedy of trench warfare.",
+            explanation: "The match briefly revives their innocent childhood joy before war reclaims them."
+          }
+        ]
+      },
+      {
+        id: 3,
+        shortTitle: "Chamber 4",
+        title: "Chamber 4: Behind the Scenes & Voice Cast",
+        subtitle: "Inspect the production dossier: director, author, studio, composer, and voice talent.",
+        digit: "2",
+        lockClue: "Add the digits of the film's 29-minute runtime (2 + 9 = 11), then reduce to a single digit (1 + 1).",
+        questions: [
+          {
+            num: 16,
+            type: "mc",
+            prompt: "Who directed the 2002 animated short film War Game?",
+            options: ["Dave Unwin", "Nick Park", "Jimmy T. Murakami", "Raymond Briggs"],
+            answer: 0,
+            hint: "He also directed animated adaptations like The Wind in the Willows and Father Christmas.",
+            explanation: "Dave Unwin directed the 2002 animated film adaptation."
+          },
+          {
+            num: 17,
+            type: "mc",
+            prompt: "Who wrote and illustrated the 1993 children's book War Game that inspired the film?",
+            options: ["Michael Foreman", "Michael Morpurgo", "Quentin Blake", "Roald Dahl"],
+            answer: 0,
+            hint: "An acclaimed British illustrator whose own uncles fought in WWI.",
+            explanation: "Michael Foreman wrote and illustrated the 1993 book War Game."
+          },
+          {
+            num: 18,
+            type: "mc",
+            prompt: "Which British animation company produced War Game (2002)?",
+            options: [
+              "The Illuminated Film Company",
+              "Aardman Animations",
+              "Cosgrove Hall Films",
+              "Cartoon Saloon"
+            ],
+            answer: 0,
+            hint: "Founded by Iain Harvey; also produced The Very Hungry Caterpillar & Other Stories.",
+            explanation: "The Illuminated Film Company (Illuminated Films) produced the film."
+          },
+          {
+            num: 19,
+            type: "mc",
+            prompt: "Who composed the film's musical score, and who wrote the screenplay adaptation?",
+            options: [
+              "Music by Julian Nott; screenplay by Simon Nicholson",
+              "Music by Howard Blake; screenplay by Richard Curtis",
+              "Music by John Williams; screenplay by Alan Bennett",
+              "Music by Rachel Portman; screenplay by Frank Cottrell-Boyce"
+            ],
+            answer: 0,
+            hint: "Julian Nott is also famous for scoring Wallace & Gromit.",
+            explanation: "Julian Nott composed the music and Simon Nicholson adapted the screenplay."
+          },
+          {
+            num: 20,
+            type: "mc",
+            prompt: "Which trio of voice actors portray Will, Freddie, and Lacey/Dad in the film?",
+            options: [
+              "Iain Jones (Will), Ben Warwick (Freddie), and Adam Godley (Lacey/Dad)",
+              "Daniel Radcliffe, Rupert Grint, and Sean Bean",
+              "Jamie Bell, Andy Serkis, and Colin Firth",
+              "Nicholas Hoult, Freddie Highmore, and Hugh Grant"
+            ],
+            answer: 0,
+            hint: "Adam Godley voices both Lacey and Dad.",
+            explanation: "Will is voiced by Iain Jones, Freddie by Ben Warwick, and Lacey/Dad by Adam Godley."
+          }
+        ]
+      },
+      {
+        id: 4,
+        shortTitle: "Chamber 5",
+        title: "Chamber 5: Legacy, Family Roots & Final Reckoning",
+        subtitle: "Uncover the real family history behind the story and the poignant final moments on the battlefield.",
+        digit: "3",
+        lockClue: "Count how many of the three main cousins (Will, Freddie, and Lacey) lose their lives in the final attack.",
+        questions: [
+          {
+            num: 21,
+            type: "mc",
+            prompt: "Which real-life relatives of author Michael Foreman inspired the characters in War Game?",
+            options: [
+              "His uncles who died in World War I",
+              "His great-grandfathers from the Napoleonic Wars",
+              "His cousins who served in the Royal Navy in WWII",
+              "His brothers who played professional football"
+            ],
+            answer: 0,
+            hint: "Foreman dedicated the book to his family members who never returned from the Great War.",
+            explanation: "The story was inspired by Michael Foreman's uncles who were killed in WWI."
+          },
+          {
+            num: 22,
+            type: "mc",
+            prompt: "How is a major infantry charge signaled late in the film, using an item from the Christmas truce?",
+            options: [
+              "By kicking the football from the truce across No Man's Land",
+              "By waving a white flag above the parapet",
+              "By ringing a Suffolk church bell",
+              "By firing green flares into the snow"
+            ],
+            answer: 0,
+            hint: "Echoing the real-life East Surrey Regiment at the Somme, a football is booted forward.",
+            explanation: "An officer kicks the football across No Man's Land to launch the attack."
+          },
+          {
+            num: 23,
+            type: "mc",
+            prompt: "What happens between Will and a wounded German soldier in a shell crater after the attack?",
+            options: [
+              "They share photos from home and comfort each other before both die of their wounds",
+              "They capture an enemy tank and drive back to Suffolk",
+              "They argue over who won the Christmas match",
+              "They are rescued immediately by a Red Cross helicopter"
+            ],
+            answer: 0,
+            hint: "A quiet moment of shared humanity in the mud of a crater.",
+            explanation: "Mortally wounded, Will and the German soldier share photographs of home before passing away."
+          },
+          {
+            num: 24,
+            type: "mc",
+            prompt: "Which pair of honors did War Game (2002) win on the international festival circuit?",
+            options: [
+              "Children's Choice Award (British Animation Awards) & Best TV Special (Annecy)",
+              "Palme d'Or (Cannes) & Golden Lion (Venice)",
+              "Best Animated Feature (Oscars) & Grammy for Best Soundtrack",
+              "Turner Prize & Booker Prize"
+            ],
+            answer: 0,
+            hint: "It triumphed at both the British Animation Awards and the prestigious Annecy festival in France.",
+            explanation: "It won the Children's Choice Award at the BAAs and Best Television Special at Annecy."
+          },
+          {
+            num: 25,
+            type: "mc",
+            prompt: "What central anti-war theme runs from the boys' opening kickabout to the film's ending?",
+            options: [
+              "The futility of war and the shared humanity of ordinary soldiers caught in conflict",
+              "The glory of imperial conquest at any human cost",
+              "That modern weaponry always brings quick peace",
+              "That football should be banned during wartime"
+            ],
+            answer: 0,
+            hint: "Remember Mum's warning and the shared photos in the shell crater.",
+            explanation: "The film highlights the tragic futility of war and the common humanity uniting young soldiers on both sides."
+          }
+        ]
+      }
+    ];
+
+    const VAULT_CODE = ["3", "3", "4", "2", "3"];
+
+    /* ==========================================================================
+       Application State
+       ========================================================================== */
+    let state = {
+      activeTab: 0, // 0..4 = Chambers 1..5, 5 = Final Vault Door
+      solved: {},   // { questionNum: true }
+      wrongAttempts: 0,
+      vaultUnlocked: false,
+      startTime: Date.now(),
+      elapsedSeconds: 0
+    };
+
+    let timerInterval = null;
+
+    /* ==========================================================================
+       Timer & HUD Updates
+       ========================================================================== */
+    function formatTime(totalSec) {
+      const mins = String(Math.floor(totalSec / 60)).padStart(2, "0");
+      const secs = String(totalSec % 60).padStart(2, "0");
+      return `${mins}:${secs}`;
+    }
+
+    function startTimer() {
+      if (timerInterval) clearInterval(timerInterval);
+      timerInterval = setInterval(() => {
+        if (!state.vaultUnlocked) {
+          state.elapsedSeconds = Math.floor((Date.now() - state.startTime) / 1000);
+          document.getElementById("timer-display").textContent = formatTime(state.elapsedSeconds);
+        }
+      }, 1000);
+    }
+
+    function isChamberComplete(chamberIndex) {
+      const ch = CHAMBERS[chamberIndex];
+      return ch.questions.every((q) => Boolean(state.solved[q.num]));
+    }
+
+    function getSolvedCount() {
+      return Object.keys(state.solved).length;
+    }
+
+    function updateHUD() {
+      document.getElementById("score-display").textContent = `${getSolvedCount()} / 25`;
+
+      // Update 5 Cipher Digit slots
+      CHAMBERS.forEach((ch, idx) => {
+        const slot = document.getElementById(`slot-${idx}`);
+        const complete = isChamberComplete(idx);
+        if (complete) {
+          slot.classList.add("unlocked");
+          slot.innerHTML = `<small>D${idx + 1}</small><span>${ch.digit}</span>`;
+        } else {
+          slot.classList.remove("unlocked");
+          slot.innerHTML = `<small>D${idx + 1}</small><span>?</span>`;
+        }
+      });
+
+      renderTabs();
+    }
+
+    /* ==========================================================================
+       Navigation Tabs Rendering
+       ========================================================================== */
+    function renderTabs() {
+      const nav = document.getElementById("chamber-tabs");
+      nav.innerHTML = "";
+
+      CHAMBERS.forEach((ch, idx) => {
+        const solvedInChamber = ch.questions.filter((q) => state.solved[q.num]).length;
+        const complete = solvedInChamber === ch.questions.length;
+
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "chamber-tab" +
+          (state.activeTab === idx ? " active" : "") +
+          (complete ? " completed" : "");
+        btn.innerHTML = `
+          <span class="tab-header">
+            <span>${ch.shortTitle}</span>
+            <span>${complete ? "&#128275; " + ch.digit : solvedInChamber + "/5"}</span>
+          </span>
+          <span class="tab-title">${ch.title.replace(/^Chamber \d+:\s*/, "")}</span>
+        `;
+        btn.addEventListener("click", () => {
+          state.activeTab = idx;
+          renderWorkspace();
+          renderTabs();
+        });
+        nav.appendChild(btn);
+      });
+
+      // Final Vault Tab
+      const unlockedCount = CHAMBERS.filter((_, i) => isChamberComplete(i)).length;
+      const vaultBtn = document.createElement("button");
+      vaultBtn.type = "button";
+      vaultBtn.className = "chamber-tab" +
+        (state.activeTab === 5 ? " active" : "") +
+        (state.vaultUnlocked ? " completed" : "");
+      vaultBtn.innerHTML = `
+        <span class="tab-header">
+          <span>Final Lock</span>
+          <span>${state.vaultUnlocked ? "ESCAPED" : unlockedCount + "/5 Keys"}</span>
+        </span>
+        <span class="tab-title">No Man's Land Vault</span>
+      `;
+      vaultBtn.addEventListener("click", () => {
+        state.activeTab = 5;
+        renderWorkspace();
+        renderTabs();
+      });
+      nav.appendChild(vaultBtn);
+    }
+
+    /* ==========================================================================
+       Workspace Rendering (Active Chamber OR Final Vault Door)
+       ========================================================================== */
+    function renderWorkspace() {
+      const container = document.getElementById("workspace");
+      if (state.activeTab === 5) {
+        renderVaultDoor(container);
+        return;
+      }
+
+      const ch = CHAMBERS[state.activeTab];
+      const complete = isChamberComplete(state.activeTab);
+      const solvedInChamber = ch.questions.filter((q) => state.solved[q.num]).length;
+
+      let html = `
+        <div class="chamber-panel">
+          <div class="chamber-banner">
+            <div>
+              <h2>${ch.title}</h2>
+              <p class="chamber-subtitle">${ch.subtitle}</p>
+            </div>
+            <div class="chamber-badge sans">
+              ${complete ? `&#128275; Digit ${ch.id + 1} Unlocked: ${ch.digit}` : `${solvedInChamber} of 5 Solved`}
+            </div>
+          </div>
+          <div class="question-list" id="q-list"></div>
+          <div class="chamber-lock-box ${complete ? "unlocked" : ""}">
+            <div>
+              <strong class="sans" style="display:block; margin-bottom:0.2rem;">
+                ${complete
+                  ? `&#128275; Chamber ${ch.id + 1} Cleared! Cipher Digit ${ch.id + 1} = "${ch.digit}"`
+                  : `&#128274; Chamber ${ch.id + 1} Cipher Lock`}
+              </strong>
+              <span style="font-size:0.9rem; color:#4b4439;">
+                ${complete
+                  ? `${ch.lockClue} Your digit (${ch.digit}) has been recorded in the top tracker.`
+                  : "Solve all 5 questions above to reveal this chamber's Cipher Digit."}
+              </span>
+            </div>
+            ${
+              ch.id < 4
+                ? `<button type="button" class="btn-next-chamber sans" id="next-ch-btn">Proceed to Chamber ${ch.id + 2} &rarr;</button>`
+                : `<button type="button" class="btn-next-chamber sans" id="next-ch-btn">Go to Final Vault Door &rarr;</button>`
+            }
+          </div>
+        </div>
+      `;
+
+      container.innerHTML = html;
+
+      document.getElementById("next-ch-btn").addEventListener("click", () => {
+        state.activeTab = ch.id + 1;
+        renderWorkspace();
+        renderTabs();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      });
+
+      const qList = document.getElementById("q-list");
+      ch.questions.forEach((q) => {
+        qList.appendChild(buildQuestionCard(q));
+      });
+    }
+
+    function buildQuestionCard(q) {
+      const isSolved = Boolean(state.solved[q.num]);
+      const card = document.createElement("article");
+      card.className = "q-card" + (isSolved ? " solved" : "");
+      card.id = `q-card-${q.num}`;
+
+      const topRow = document.createElement("div");
+      topRow.className = "q-top";
+      topRow.innerHTML = `
+        <div>
+          <span class="q-number sans">Question ${q.num} ${isSolved ? "&bull; Solved &#10003;" : ""}</span>
+          <div class="q-prompt">${q.prompt}</div>
+        </div>
+        <button type="button" class="btn-hint sans">Field Hint</button>
+      `;
+
+      const hintBox = document.createElement("div");
+      hintBox.className = "hint-box sans";
+      hintBox.innerHTML = `<strong>Field Note:</strong> ${q.hint}`;
+
+      topRow.querySelector(".btn-hint").addEventListener("click", () => {
+        hintBox.classList.toggle("visible");
+      });
+
+      card.appendChild(topRow);
+      card.appendChild(hintBox);
+
+      const feedback = document.createElement("div");
+      feedback.className = "feedback-msg sans" + (isSolved ? " show ok" : "");
+      if (isSolved) {
+        feedback.textContent = `✓ Correct! ${q.explanation}`;
+      }
+
+      if (q.type === "mc") {
+        const grid = document.createElement("div");
+        grid.className = "options-grid sans";
+
+        q.options.forEach((optText, optIdx) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "option-btn";
+          const letter = String.fromCharCode(65 + optIdx);
+          btn.innerHTML = `<strong>${letter}.</strong> <span>${optText}</span>`;
+
+          if (isSolved) {
+            btn.disabled = true;
+            if (optIdx === q.answer) {
+              btn.classList.add("selected-correct");
+            }
+          } else {
+            btn.addEventListener("click", () => {
+              if (optIdx === q.answer) {
+                state.solved[q.num] = true;
+                updateHUD();
+                renderWorkspace();
+              } else {
+                state.wrongAttempts++;
+                btn.classList.add("selected-wrong");
+                feedback.className = "feedback-msg sans show err";
+                feedback.textContent = "✗ Not quite—check the Field Hint or try another option.";
+              }
+            });
+          }
+
+          grid.appendChild(btn);
+        });
+
+        card.appendChild(grid);
+      } else {
+        // Flexible text input question
+        const row = document.createElement("div");
+        row.className = "text-answer-row sans";
+
+        const input = document.createElement("input");
+        input.type = "text";
+        input.className = "text-input";
+        input.placeholder = "Type your answer here...";
+        input.setAttribute("aria-label", `Answer for question ${q.num}`);
+
+        const submitBtn = document.createElement("button");
+        submitBtn.type = "button";
+        submitBtn.className = "btn-submit";
+        submitBtn.textContent = "Verify";
+
+        if (isSolved) {
+          input.value = q.displayAnswer;
+          input.disabled = true;
+          submitBtn.disabled = true;
+        } else {
+          const checkTextAnswer = () => {
+            const val = input.value.trim().toLowerCase().replace(/[’']/g, "'");
+            if (!val) return;
+
+            let matched = false;
+            if (q.requireAllKeywords) {
+              matched = q.acceptedKeywords.every((kw) => val.includes(kw));
+            } else {
+              matched = q.acceptedKeywords.some((kw) => val.includes(kw));
+            }
+
+            if (matched) {
+              state.solved[q.num] = true;
+              updateHUD();
+              renderWorkspace();
+            } else {
+              state.wrongAttempts++;
+              feedback.className = "feedback-msg sans show err";
+              feedback.textContent = "✗ That doesn't match the dispatch records. Check spelling or open the Field Hint.";
+            }
+          };
+
+          submitBtn.addEventListener("click", checkTextAnswer);
+          input.addEventListener("keydown", (e) => {
+            if (e.key === "Enter") checkTextAnswer();
+          });
+        }
+
+        row.appendChild(input);
+        row.appendChild(submitBtn);
+        card.appendChild(row);
+      }
+
+      card.appendChild(feedback);
+      return card;
+    }
+
+    /* ==========================================================================
+       Final Vault Door & Escape Debrief
+       ========================================================================== */
+    function renderVaultDoor(container) {
+      const unlockedDigits = CHAMBERS.map((ch, idx) =>
+        isChamberComplete(idx) ? ch.digit : ""
+      );
+
+      container.innerHTML = `
+        <div class="vault-door-card">
+          <h2>The No Man's Land Vault</h2>
+          <p>
+            Enter the 5-digit passcode gathered from Chambers 1 through 5 to unseal the vault door and complete your mission.
+          </p>
+
+          <div class="code-inputs sans" id="code-inputs">
+            <input type="text" maxlength="1" inputmode="numeric" class="digit-input" id="d-0" value="${state.vaultUnlocked ? VAULT_CODE[0] : unlockedDigits[0]}" aria-label="Digit 1" />
+            <input type="text" maxlength="1" inputmode="numeric" class="digit-input" id="d-1" value="${state.vaultUnlocked ? VAULT_CODE[1] : unlockedDigits[1]}" aria-label="Digit 2" />
+            <input type="text" maxlength="1" inputmode="numeric" class="digit-input" id="d-2" value="${state.vaultUnlocked ? VAULT_CODE[2] : unlockedDigits[2]}" aria-label="Digit 3" />
+            <input type="text" maxlength="1" inputmode="numeric" class="digit-input" id="d-3" value="${state.vaultUnlocked ? VAULT_CODE[3] : unlockedDigits[3]}" aria-label="Digit 4" />
+            <input type="text" maxlength="1" inputmode="numeric" class="digit-input" id="d-4" value="${state.vaultUnlocked ? VAULT_CODE[4] : unlockedDigits[4]}" aria-label="Digit 5" />
+          </div>
+
+          <button type="button" class="btn-unlock-vault sans" id="unlock-vault-btn">
+            ${state.vaultUnlocked ? "Vault Unlocked &#10003;" : "Unseal the Vault"}
+          </button>
+
+          <div id="vault-error" class="sans" style="color:#f4a29e; margin-top:0.9rem; font-weight:600; display:none;"></div>
+
+          <div class="certificate ${state.vaultUnlocked ? "show" : ""}" id="escape-certificate">
+            <h3>&#127942; Vault Unsealed — You Have Escaped!</h3>
+            <p style="color:#4b4439; max-width:620px; margin:0.5rem auto;">
+              Congratulations! You navigated from the peaceful meadows of Suffolk to the frosty silence of the 1914 Christmas truce, honoring the memory and anti-war message of <em>War Game</em> (2002).
+            </p>
+            <div class="stats-strip sans">
+              <div class="stat-pill">Passcode: 3 - 3 - 4 - 2 - 3</div>
+              <div class="stat-pill">Questions Solved: ${getSolvedCount()} / 25</div>
+              <div class="stat-pill">Completion Time: ${formatTime(state.elapsedSeconds)}</div>
+            </div>
+          </div>
+        </div>
+      `;
+
+      // Auto-advance focus between digit boxes
+      const inputs = [0, 1, 2, 3, 4].map((i) => document.getElementById(`d-${i}`));
+      inputs.forEach((inp, idx) => {
+        inp.addEventListener("input", () => {
+          inp.value = inp.value.replace(/[^0-9]/g, "");
+          if (inp.value && idx < 4) {
+            inputs[idx + 1].focus();
+          }
+        });
+        inp.addEventListener("keydown", (e) => {
+          if (e.key === "Backspace" && !inp.value && idx > 0) {
+            inputs[idx - 1].focus();
+          }
+          if (e.key === "Enter") {
+            document.getElementById("unlock-vault-btn").click();
+          }
+        });
+      });
+
+      document.getElementById("unlock-vault-btn").addEventListener("click", () => {
+        const entered = inputs.map((i) => i.value.trim());
+        const errBox = document.getElementById("vault-error");
+
+        if (entered.join("") === VAULT_CODE.join("")) {
+          state.vaultUnlocked = true;
+          errBox.style.display = "none";
+          updateHUD();
+          renderWorkspace();
+        } else {
+          errBox.style.display = "block";
+          errBox.textContent = "Incorrect passcode. Solve all 5 chambers to unlock each digit (or verify all 5 boxes).";
+        }
+      });
+    }
+
+    /* ==========================================================================
+       Host Answer Key Modal & Reset Controls
+       ========================================================================== */
+    function populateAnswerKey() {
+      const list = document.getElementById("key-list");
+      list.innerHTML = "";
+
+      CHAMBERS.forEach((ch) => {
+        const heading = document.createElement("div");
+        heading.style.cssText = "font-weight:700; color:#354147; margin-top:0.5rem; border-bottom:1px solid #cfc4ae; padding-bottom:0.2rem;";
+        heading.textContent = `${ch.title} — Cipher Digit: ${ch.digit}`;
+        list.appendChild(heading);
+
+        ch.questions.forEach((q) => {
+          const ansText = q.type === "mc" ? q.options[q.answer] : q.displayAnswer;
+          const item = document.createElement("div");
+          item.className = "key-item";
+          item.innerHTML = `<strong>Q${q.num}:</strong> ${q.prompt}<br><span style="color:#356847; font-weight:700;">Answer:</span> ${ansText}`;
+          list.appendChild(item);
+        });
+      });
+    }
+
+    document.getElementById("open-key-btn").addEventListener("click", () => {
+      populateAnswerKey();
+      document.getElementById("key-modal").classList.add("open");
+    });
+
+    document.getElementById("close-key-btn").addEventListener("click", () => {
+      document.getElementById("key-modal").classList.remove("open");
+    });
+
+    document.getElementById("key-modal").addEventListener("click", (e) => {
+      if (e.target.id === "key-modal") {
+        document.getElementById("key-modal").classList.remove("open");
+      }
+    });
+
+    document.getElementById("reset-game-btn").addEventListener("click", () => {
+      state = {
+        activeTab: 0,
+        solved: {},
+        wrongAttempts: 0,
+        vaultUnlocked: false,
+        startTime: Date.now(),
+        elapsedSeconds: 0
+      };
+      document.getElementById("timer-display").textContent = "00:00";
+      updateHUD();
+      renderWorkspace();
+      startTimer();
+    });
+
+    /* ==========================================================================
+       Initialize Application
+       ========================================================================== */
+    updateHUD();
+    renderWorkspace();
+    startTimer();
+  </script>
+</body>
+</html>
